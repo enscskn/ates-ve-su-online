@@ -8,68 +8,101 @@
 </head>
 <body>
   <!-- Header -->
-  <header id="main-header">
+  <header id="main-header" class="landing-header">
     <div class="header-left">
-      <span class="logo-text">FW</span>
-      <span class="logo-sub">Fireboy & Watergirl</span>
+      <span class="logo-text" aria-hidden="true"><span class="landing-logo-f">F</span><span class="landing-logo-w">W</span></span>
+      <span class="landing-brand">
+        <span class="logo-sub">Fireboy &amp; Watergirl</span>
+        <span class="landing-brand-tag">Online Co-op</span>
+      </span>
     </div>
     <div class="header-right">
-      <button id="btn-lobby" class="btn-header" type="button" aria-haspopup="dialog">🎮 Online Co-op</button>
+      <button id="btn-lobby" class="btn-header landing-cta" type="button" aria-haspopup="dialog"><span aria-hidden="true">🎮</span> Online Co-op</button>
     </div>
   </header>
 
   <!-- Temple Selection Screen -->
   <main id="screen-select">
-    <div class="select-hero">
-      <h1>Choose Your Temple</h1>
-      <p>Two players. Four temples. One goal — reach the exit together.</p>
+    <div class="landing-bg" aria-hidden="true">
+      <span class="landing-orb landing-orb-fire"></span>
+      <span class="landing-orb landing-orb-water"></span>
     </div>
-    <div class="temple-grid" id="temple-grid">
+    <section class="select-hero landing-hero" aria-labelledby="landing-title">
+      <p class="landing-eyebrow"><span class="landing-dot landing-dot-fire"></span>Two players<span class="landing-dot landing-dot-water"></span>One team</p>
+      <h1 id="landing-title">Choose Your <span class="landing-gradient-text">Temple</span></h1>
+      <p class="landing-sub">Two players. Four temples. One goal &mdash; reach the exit together.</p>
+      <ul class="landing-keys" aria-label="Controls">
+        <li><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd> Fireboy</li>
+        <li><kbd>A</kbd><kbd>W</kbd><kbd>D</kbd> Watergirl</li>
+      </ul>
+    </section>
+    <div class="temple-grid landing-grid" id="temple-grid">
       <!-- Forest Temple -->
-      <div class="temple-card" data-temple="forest">
-        <div class="temple-bg" style="background: linear-gradient(135deg, #2d5a1e, #4a8c3f)">
+      <div class="temple-card" data-temple="forest" role="button" tabindex="0" aria-label="Play Forest Temple, 32 levels">
+        <div class="temple-bg" aria-hidden="true">
           <div class="temple-icon">🌳</div>
         </div>
         <div class="temple-meta">
-          <h3>Forest Temple</h3>
-          <span>32 levels</span>
-          <span class="temple-desc">The original. Learn the basics of fire, water, and teamwork.</span>
+          <div class="landing-card-head">
+            <h3>Forest Temple</h3>
+            <span class="landing-badge">32 levels</span>
+          </div>
+          <p class="temple-desc">The original. Learn the basics of fire, water, and teamwork.</p>
+          <span class="landing-play" aria-hidden="true">Play &rarr;</span>
         </div>
       </div>
       <!-- Light Temple -->
-      <div class="temple-card" data-temple="light">
-        <div class="temple-bg" style="background: linear-gradient(135deg, #8B6914, #DAA520)">
+      <div class="temple-card" data-temple="light" role="button" tabindex="0" aria-label="Play Light Temple, 41 levels">
+        <div class="temple-bg" aria-hidden="true">
           <div class="temple-icon">🔆</div>
         </div>
         <div class="temple-meta">
-          <h3>Light Temple</h3>
-          <span>41 levels</span>
-          <span class="temple-desc">Bend light beams, rotate mirrors, master new mechanics.</span>
+          <div class="landing-card-head">
+            <h3>Light Temple</h3>
+            <span class="landing-badge">41 levels</span>
+          </div>
+          <p class="temple-desc">Bend light beams, rotate mirrors, and master new mechanics.</p>
+          <span class="landing-play" aria-hidden="true">Play &rarr;</span>
         </div>
       </div>
       <!-- Ice Temple -->
-      <div class="temple-card" data-temple="ice">
-        <div class="temple-bg" style="background: linear-gradient(135deg, #1e5f74, #6bb8c7)">
+      <div class="temple-card" data-temple="ice" role="button" tabindex="0" aria-label="Play Ice Temple, 41 levels">
+        <div class="temple-bg" aria-hidden="true">
           <div class="temple-icon">❄️</div>
         </div>
         <div class="temple-meta">
-          <h3>Ice Temple</h3>
-          <span>41 levels</span>
-          <span class="temple-desc">Freezing winds, melting ice, and slippery surfaces await.</span>
+          <div class="landing-card-head">
+            <h3>Ice Temple</h3>
+            <span class="landing-badge">41 levels</span>
+          </div>
+          <p class="temple-desc">Freezing winds, melting ice, and slippery surfaces await.</p>
+          <span class="landing-play" aria-hidden="true">Play &rarr;</span>
         </div>
       </div>
       <!-- Crystal Temple -->
-      <div class="temple-card" data-temple="crystal">
-        <div class="temple-bg" style="background: linear-gradient(135deg, #3d2a6e, #7a5ea7)">
+      <div class="temple-card" data-temple="crystal" role="button" tabindex="0" aria-label="Play Crystal Temple, 4 levels">
+        <div class="temple-bg" aria-hidden="true">
           <div class="temple-icon">💎</div>
         </div>
         <div class="temple-meta">
-          <h3>Crystal Temple</h3>
-          <span>4 levels</span>
-          <span class="temple-desc">Portals, mirrors, and the final challenge.</span>
+          <div class="landing-card-head">
+            <h3>Crystal Temple</h3>
+            <span class="landing-badge">4 levels</span>
+          </div>
+          <p class="temple-desc">Portals, mirrors, and the final challenge.</p>
+          <span class="landing-play" aria-hidden="true">Play &rarr;</span>
         </div>
       </div>
     </div>
+    <p class="landing-foot">Pick a temple to play locally on one keyboard, or open <strong>Online Co-op</strong> to team up remotely.</p>
+    <script>
+      // Keyboard activation for temple cards: Enter/Space trigger the same click handler game logic binds.
+      document.getElementById("temple-grid").addEventListener("keydown", function (e) {
+        var card = e.target.closest && e.target.closest(".temple-card");
+        if (!card || e.target !== card) return;
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); card.click(); }
+      });
+    </script>
   </main>
 
   <!-- Level Selection Screen -->
