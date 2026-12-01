@@ -9,99 +9,215 @@
 <body>
   <!-- Header -->
   <header id="main-header" class="landing-header">
-    <div class="header-left">
-      <span class="logo-text" aria-hidden="true"><span class="landing-logo-f">F</span><span class="landing-logo-w">W</span></span>
-      <span class="landing-brand">
-        <span class="logo-sub">Fireboy &amp; Watergirl</span>
-        <span class="landing-brand-tag">Online Co-op</span>
-      </span>
+    <div class="header-left landing-brand">
+      <span class="landing-mark" aria-hidden="true"></span>
+      <span class="landing-wordmark"><span class="landing-word-fire">Fireboy</span> <span class="landing-word-amp">&amp;</span> <span class="landing-word-water">Watergirl</span></span>
     </div>
     <div class="header-right">
-      <button id="btn-lobby" class="btn-header landing-cta" type="button" aria-haspopup="dialog"><span aria-hidden="true">🎮</span> Online Co-op</button>
+      <button id="btn-lobby" class="btn-header landing-cta" type="button" aria-haspopup="dialog"><span class="landing-cta-dots" aria-hidden="true"><i></i><i></i></span>Online Co-op</button>
     </div>
   </header>
 
   <!-- Temple Selection Screen -->
-  <main id="screen-select">
-    <div class="landing-bg" aria-hidden="true">
-      <span class="landing-orb landing-orb-fire"></span>
-      <span class="landing-orb landing-orb-water"></span>
+  <main id="screen-select" class="landing">
+    <canvas class="landing-canvas" id="landing-canvas" aria-hidden="true"></canvas>
+    <div class="landing-stage">
+      <h1 class="landing-title" aria-label="Fire and Water">
+        <span class="landing-title-fire" aria-hidden="true">Fire</span>
+        <span class="landing-title-amp" aria-hidden="true">&amp;</span>
+        <span class="landing-title-water" aria-hidden="true">Water</span>
+      </h1>
+      <p class="landing-statement">Neither of you escapes alone.</p>
+      <div class="landing-duo">
+        <p class="landing-side landing-side-fire"><span class="landing-side-name">Fireboy</span><span class="landing-keys" aria-label="Arrow keys"><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd></span><span class="landing-side-rule">Burns in water</span></p>
+        <p class="landing-side landing-side-water"><span class="landing-side-name">Watergirl</span><span class="landing-keys" aria-label="A, W, D keys"><kbd>A</kbd><kbd>W</kbd><kbd>D</kbd></span><span class="landing-side-rule">Boils in fire</span></p>
+      </div>
+
+      <h2 class="landing-prompt" id="landing-prompt">Pick a door</h2>
+      <div class="landing-doors" id="temple-grid" role="group" aria-labelledby="landing-prompt">
+        <div class="temple-card landing-door" data-temple="forest" role="button" tabindex="0" aria-label="Play Forest Temple, 32 levels">
+          <span class="landing-arch" aria-hidden="true">
+            <span class="landing-portal">
+              <svg class="landing-glyph" viewBox="0 0 24 24"><path d="M12 2.5C6.5 8 5.5 14 12 21.5 18.5 14 17.5 8 12 2.5Z"/><path d="M12 7v14M12 12l-3-2.5M12 15.5l3.2-2.7"/></svg>
+              <span class="landing-enter">Enter</span>
+            </span>
+            <span class="landing-leaf landing-leaf-l"></span>
+            <span class="landing-leaf landing-leaf-r"></span>
+          </span>
+          <span class="landing-door-name">Forest</span>
+          <span class="landing-door-count"><b>32</b> levels</span>
+        </div>
+        <div class="temple-card landing-door" data-temple="light" role="button" tabindex="0" aria-label="Play Light Temple, 41 levels">
+          <span class="landing-arch" aria-hidden="true">
+            <span class="landing-portal">
+              <svg class="landing-glyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+              <span class="landing-enter">Enter</span>
+            </span>
+            <span class="landing-leaf landing-leaf-l"></span>
+            <span class="landing-leaf landing-leaf-r"></span>
+          </span>
+          <span class="landing-door-name">Light</span>
+          <span class="landing-door-count"><b>41</b> levels</span>
+        </div>
+        <div class="temple-card landing-door" data-temple="ice" role="button" tabindex="0" aria-label="Play Ice Temple, 41 levels">
+          <span class="landing-arch" aria-hidden="true">
+            <span class="landing-portal">
+              <svg class="landing-glyph" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M4 10.4l3.1-.9-.7-3.2M20 13.6l-3.1.9.7 3.2M4 13.6l3.1.9-.7 3.2M20 10.4l-3.1-.9.7-3.2"/></svg>
+              <span class="landing-enter">Enter</span>
+            </span>
+            <span class="landing-leaf landing-leaf-l"></span>
+            <span class="landing-leaf landing-leaf-r"></span>
+          </span>
+          <span class="landing-door-name">Ice</span>
+          <span class="landing-door-count"><b>41</b> levels</span>
+        </div>
+        <div class="temple-card landing-door" data-temple="crystal" role="button" tabindex="0" aria-label="Play Crystal Temple, 4 levels">
+          <span class="landing-arch" aria-hidden="true">
+            <span class="landing-portal">
+              <svg class="landing-glyph" viewBox="0 0 24 24"><path d="M6.5 3.5h11L22 9.5 12 21.5 2 9.5Z"/><path d="M2 9.5h20M9 3.5 7.5 9.5 12 21.5 16.5 9.5 15 3.5"/></svg>
+              <span class="landing-enter">Enter</span>
+            </span>
+            <span class="landing-leaf landing-leaf-l"></span>
+            <span class="landing-leaf landing-leaf-r"></span>
+          </span>
+          <span class="landing-door-name">Crystal</span>
+          <span class="landing-door-count"><b>4</b> levels</span>
+        </div>
+      </div>
+      <p class="landing-foot">One keyboard, side by side &mdash; or open <strong>Online Co-op</strong> to create or join a password-protected room.</p>
     </div>
-    <section class="select-hero landing-hero" aria-labelledby="landing-title">
-      <p class="landing-eyebrow"><span class="landing-dot landing-dot-fire"></span>Two players<span class="landing-dot landing-dot-water"></span>One team</p>
-      <h1 id="landing-title">Choose Your <span class="landing-gradient-text">Temple</span></h1>
-      <p class="landing-sub">Two players. Four temples. One goal &mdash; reach the exit together.</p>
-      <ul class="landing-keys" aria-label="Controls">
-        <li><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd> Fireboy</li>
-        <li><kbd>A</kbd><kbd>W</kbd><kbd>D</kbd> Watergirl</li>
-      </ul>
-    </section>
-    <div class="temple-grid landing-grid" id="temple-grid">
-      <!-- Forest Temple -->
-      <div class="temple-card" data-temple="forest" role="button" tabindex="0" aria-label="Play Forest Temple, 32 levels">
-        <div class="temple-bg" aria-hidden="true">
-          <div class="temple-icon">🌳</div>
-        </div>
-        <div class="temple-meta">
-          <div class="landing-card-head">
-            <h3>Forest Temple</h3>
-            <span class="landing-badge">32 levels</span>
-          </div>
-          <p class="temple-desc">The original. Learn the basics of fire, water, and teamwork.</p>
-          <span class="landing-play" aria-hidden="true">Play &rarr;</span>
-        </div>
-      </div>
-      <!-- Light Temple -->
-      <div class="temple-card" data-temple="light" role="button" tabindex="0" aria-label="Play Light Temple, 41 levels">
-        <div class="temple-bg" aria-hidden="true">
-          <div class="temple-icon">🔆</div>
-        </div>
-        <div class="temple-meta">
-          <div class="landing-card-head">
-            <h3>Light Temple</h3>
-            <span class="landing-badge">41 levels</span>
-          </div>
-          <p class="temple-desc">Bend light beams, rotate mirrors, and master new mechanics.</p>
-          <span class="landing-play" aria-hidden="true">Play &rarr;</span>
-        </div>
-      </div>
-      <!-- Ice Temple -->
-      <div class="temple-card" data-temple="ice" role="button" tabindex="0" aria-label="Play Ice Temple, 41 levels">
-        <div class="temple-bg" aria-hidden="true">
-          <div class="temple-icon">❄️</div>
-        </div>
-        <div class="temple-meta">
-          <div class="landing-card-head">
-            <h3>Ice Temple</h3>
-            <span class="landing-badge">41 levels</span>
-          </div>
-          <p class="temple-desc">Freezing winds, melting ice, and slippery surfaces await.</p>
-          <span class="landing-play" aria-hidden="true">Play &rarr;</span>
-        </div>
-      </div>
-      <!-- Crystal Temple -->
-      <div class="temple-card" data-temple="crystal" role="button" tabindex="0" aria-label="Play Crystal Temple, 4 levels">
-        <div class="temple-bg" aria-hidden="true">
-          <div class="temple-icon">💎</div>
-        </div>
-        <div class="temple-meta">
-          <div class="landing-card-head">
-            <h3>Crystal Temple</h3>
-            <span class="landing-badge">4 levels</span>
-          </div>
-          <p class="temple-desc">Portals, mirrors, and the final challenge.</p>
-          <span class="landing-play" aria-hidden="true">Play &rarr;</span>
-        </div>
-      </div>
-    </div>
-    <p class="landing-foot">Pick a temple to play locally on one keyboard, or open <strong>Online Co-op</strong> to team up remotely.</p>
     <script>
-      // Keyboard activation for temple cards: Enter/Space trigger the same click handler game logic binds.
+      // Keyboard activation for temple doors: Enter/Space trigger the same click handler game logic binds.
       document.getElementById("temple-grid").addEventListener("keydown", function (e) {
         var card = e.target.closest && e.target.closest(".temple-card");
         if (!card || e.target !== card) return;
         if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); card.click(); }
       });
+
+      // Fire meets water: embers rise on the left, droplets fall on the right, steam where they touch.
+      (function () {
+        var section = document.getElementById("screen-select");
+        var canvas = document.getElementById("landing-canvas");
+        var ctx = canvas.getContext && canvas.getContext("2d");
+        if (!ctx) return;
+        var motion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+        var W = 0, H = 0, dpr = 1, raf = 0, last = 0, t = 0;
+        var seam = 0.5, seamTarget = 0.5;
+        var embers = [], drops = [], steam = [];
+        var fireGrad, waterGrad;
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = section.clientWidth; H = section.clientHeight;
+          if (!W || !H) return;
+          canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fireGrad = ctx.createRadialGradient(W * 0.22, H * 1.05, 0, W * 0.22, H * 1.05, Math.max(W, H) * 0.9);
+          fireGrad.addColorStop(0, "#7a1a06"); fireGrad.addColorStop(0.45, "#3a0b05"); fireGrad.addColorStop(1, "#160403");
+          waterGrad = ctx.createRadialGradient(W * 0.8, -H * 0.05, 0, W * 0.8, -H * 0.05, Math.max(W, H) * 0.9);
+          waterGrad.addColorStop(0, "#0b4a86"); waterGrad.addColorStop(0.45, "#06264a"); waterGrad.addColorStop(1, "#030b1a");
+          if (motion.matches) draw();
+        }
+        function seamX(y) {
+          var base = W * seam;
+          var amp = Math.min(18, W * 0.03);
+          return base + Math.sin(y * 0.011 + t * 1.3) * amp + Math.sin(y * 0.029 - t * 2.2) * amp * 0.4;
+        }
+        function budget() { return Math.max(18, Math.min(90, Math.round(W * H / 14000))); }
+        function spawn() {
+          var n = budget();
+          while (embers.length < n) embers.push({ x: Math.random() * W * seam * 0.95, y: H + Math.random() * H, vy: 30 + Math.random() * 70, r: 0.8 + Math.random() * 2.2, ph: Math.random() * 6.28, h: 15 + Math.random() * 30 });
+          while (drops.length < n) drops.push({ x: W * seam + Math.random() * W * (1 - seam), y: -Math.random() * H, vy: 140 + Math.random() * 220, len: 6 + Math.random() * 12, a: 0.25 + Math.random() * 0.5 });
+        }
+        function puff(x, y) { if (steam.length < 120) steam.push({ x: x, y: y, r: 3 + Math.random() * 4, life: 1, vx: (Math.random() - 0.5) * 14, vy: -(16 + Math.random() * 26) }); }
+
+        function draw() {
+          if (!W || !H) return;
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = fireGrad; ctx.fillRect(0, 0, W, H);
+          ctx.beginPath(); ctx.moveTo(W, 0);
+          for (var y = 0; y <= H + 12; y += 12) ctx.lineTo(seamX(y), y);
+          ctx.lineTo(W, H); ctx.closePath();
+          ctx.fillStyle = waterGrad; ctx.fill();
+
+          ctx.globalCompositeOperation = "lighter";
+          // glowing seam
+          var widths = [26, 10, 2];
+          var alphas = [0.06, 0.12, 0.55];
+          for (var i = 0; i < 3; i++) {
+            ctx.beginPath();
+            for (var y2 = 0; y2 <= H + 12; y2 += 12) { var sx = seamX(y2); if (y2 === 0) ctx.moveTo(sx, y2); else ctx.lineTo(sx, y2); }
+            ctx.lineWidth = widths[i]; ctx.strokeStyle = "rgba(255,235,215," + alphas[i] + ")"; ctx.stroke();
+          }
+          for (var e = 0; e < embers.length; e++) {
+            var m = embers[e], fl = 0.55 + 0.45 * Math.sin(t * 9 + m.ph);
+            ctx.fillStyle = "hsla(" + m.h + ",100%,60%," + (0.35 + 0.5 * fl) + ")";
+            ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill();
+          }
+          ctx.lineCap = "round"; ctx.lineWidth = 1.6;
+          for (var d = 0; d < drops.length; d++) {
+            var p = drops[d];
+            ctx.strokeStyle = "rgba(120,200,255," + p.a + ")";
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y - p.len); ctx.stroke();
+          }
+          ctx.globalCompositeOperation = "source-over";
+          for (var s = 0; s < steam.length; s++) {
+            var q = steam[s];
+            ctx.fillStyle = "rgba(235,240,250," + (0.16 * q.life) + ")";
+            ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283); ctx.fill();
+          }
+        }
+
+        function step(dt) {
+          t += dt;
+          seam += (seamTarget - seam) * Math.min(1, dt * 2.5);
+          spawn();
+          for (var i = embers.length - 1; i >= 0; i--) {
+            var m = embers[i];
+            m.y -= m.vy * dt; m.x += Math.sin(t * 2 + m.ph) * 18 * dt;
+            if (m.x > seamX(m.y) - 2) { puff(m.x, m.y); embers.splice(i, 1); continue; }
+            if (m.y < -10) embers.splice(i, 1);
+          }
+          for (var j = drops.length - 1; j >= 0; j--) {
+            var p = drops[j];
+            p.y += p.vy * dt;
+            if (p.x < seamX(p.y) + 2) { puff(p.x, p.y); drops.splice(j, 1); continue; }
+            if (p.y - p.len > H) drops.splice(j, 1);
+          }
+          if (Math.random() < dt * 14) { var yy = Math.random() * H; puff(seamX(yy), yy); }
+          for (var k = steam.length - 1; k >= 0; k--) {
+            var q = steam[k];
+            q.x += q.vx * dt; q.y += q.vy * dt; q.r += 14 * dt; q.life -= dt * 0.7;
+            if (q.life <= 0) steam.splice(k, 1);
+          }
+        }
+
+        function frame(now) {
+          var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
+          last = now;
+          step(dt); draw();
+          raf = requestAnimationFrame(frame);
+        }
+        function visible() { return section.style.display !== "none" && !document.hidden; }
+        function start() {
+          if (raf || motion.matches || !visible()) { if (motion.matches) draw(); return; }
+          last = 0; raf = requestAnimationFrame(frame);
+        }
+        function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+        function sync() { if (visible()) { resize(); start(); } else stop(); }
+
+        section.addEventListener("pointermove", function (e) {
+          if (motion.matches || !W) return;
+          var r = section.getBoundingClientRect();
+          seamTarget = 0.5 + ((e.clientX - r.left) / W - 0.5) * 0.16;
+        });
+        section.addEventListener("pointerleave", function () { seamTarget = 0.5; });
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(section); else window.addEventListener("resize", resize);
+        if (window.MutationObserver) new MutationObserver(sync).observe(section, { attributes: true, attributeFilter: ["style"] });
+        document.addEventListener("visibilitychange", sync);
+        if (motion.addEventListener) motion.addEventListener("change", function () { stop(); sync(); });
+        resize(); start();
+      })();
     </script>
   </main>
 
