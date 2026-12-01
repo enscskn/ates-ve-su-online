@@ -72,6 +72,9 @@ function loadGameSWF(temple) {
 
   const ruffle = window.RufflePlayer.newest();
   rufflePlayer = ruffle.createPlayer();
+  rufflePlayer.style.width = "100%";
+  rufflePlayer.style.height = "100%";
+  container.appendChild(rufflePlayer);
 
   rufflePlayer.load({ url: `../assets/temple/${temple}/game.swf`, base: `../assets/temple/${temple}/` });
 

@@ -4,7 +4,7 @@ node_modules/
 .pnp.js
 
 # Build output (keep source, skip binary)
-ruffle-build/*.wasm
+# (ruffle-build wasm is committed: required by the game)
 
 # Ruffle source (tracked files already committed)
 ruffle/
