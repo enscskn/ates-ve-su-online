@@ -1,25 +1,39 @@
-// ICE server list with short-lived TURN credentials (HMAC, coturn use-auth-secret).
-import crypto from "node:crypto";
+// ICE servers for WebRTC.
+// Uses Cloudflare Realtime TURN when CF_TURN_KEY_ID and CF_TURN_KEY_API_TOKEN are set
+// (short-lived credentials are generated per request). Falls back to public STUN otherwise.
 import { sendJson } from "../lib/http.js";
 
-const TTL = 24 * 60 * 60;
+const STUN = [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:stun1.l.google.com:19302" },
+];
+const TTL_SECONDS = 4 * 60 * 60;
 
-function turnCreds(secret) {
-  const expiry = Math.floor(Date.now() / 1000) + TTL;
-  const username = `${expiry}:fw-turn`;
-  const credential = crypto.createHmac("sha1", secret).update(username).digest("base64");
-  return { username, credential };
+async function cloudflareTurn(keyId, apiToken) {
+  const res = await fetch(
+    `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(keyId)}/credentials/generate-ice-servers`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ ttl: TTL_SECONDS }),
+    }
+  );
+  if (!res.ok) throw new Error(`Cloudflare TURN ${res.status}`);
+  const data = await res.json();
+  const servers = Array.isArray(data.iceServers) ? data.iceServers : [data.iceServers];
+  return servers.filter(Boolean);
 }
 
-export default function handler(req, res) {
-  const iceServers = [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-  ];
-  const turnUrl = process.env.TURN_URL;
-  const secret = process.env.TURN_SECRET;
-  if (turnUrl && secret) {
-    iceServers.push({ urls: turnUrl, ...turnCreds(secret) });
+export default async function handler(req, res) {
+  const keyId = process.env.CF_TURN_KEY_ID;
+  const apiToken = process.env.CF_TURN_KEY_API_TOKEN;
+  if (keyId && apiToken) {
+    try {
+      const turn = await cloudflareTurn(keyId, apiToken);
+      return sendJson(res, 200, { iceServers: [...STUN, ...turn] });
+    } catch (err) {
+      console.error("[ice]", err.message);
+    }
   }
-  return sendJson(res, 200, { iceServers });
+  return sendJson(res, 200, { iceServers: STUN });
 }
