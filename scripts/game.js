@@ -70,7 +70,12 @@ function startOnline({ roomId, token, role, temple }) {
   session = new OnlineSession({ roomId, token, role });
   addProgressButton({ roomId, token, temple });
   session.handlers.onClosed = () => {
-    document.getElementById("game-online-status") && (document.getElementById("game-online-status").textContent = "Bağlantı kapandı");
+    const status = document.getElementById("guest-status");
+    if (status) {
+      status.textContent = "Bağlantı kurulamadı. Farklı ağlarda TURN sunucusu gerekir.";
+      status.style.color = "#ff6b6b";
+    }
+    console.warn("[online] bağlantı kapandı veya kurulamadı");
   };
 
   if (role === "host") {
