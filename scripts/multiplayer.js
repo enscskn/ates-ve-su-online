@@ -18,6 +18,8 @@ export const roomApi = {
   list: () => call("/rooms"),
   create: (body) => call("/rooms", { method: "POST", body: JSON.stringify({ action: "create", ...body }) }),
   join: (body) => call("/rooms", { method: "POST", body: JSON.stringify({ action: "join", ...body }) }),
+  remove: (body) => call("/rooms", { method: "POST", body: JSON.stringify({ action: "delete", ...body }) }),
+  setLevel: (body) => call("/rooms", { method: "POST", body: JSON.stringify({ action: "progress", ...body }) }),
 };
 
 // Finds the Ruffle canvas, including inside <ruffle-player> shadow roots.
@@ -169,6 +171,11 @@ export class OnlineSession {
 
   // Copies each Ruffle frame to a 2D canvas so captureStream works reliably.
   captureProxy(source) {
+    // Prefer capturing the canvas directly: WebGL canvases return blank pixels to drawImage,
+    // but captureStream reads the composited frames. Fall back to the 2D proxy otherwise.
+    if (typeof source.captureStream === "function") {
+      return source.captureStream(30);
+    }
     const proxy = document.createElement("canvas");
     proxy.width = source.width || 800;
     proxy.height = source.height || 600;

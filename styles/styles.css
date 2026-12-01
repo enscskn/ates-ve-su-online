@@ -446,3 +446,10 @@ body.lobby-open { overflow: hidden; }
   .level-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
   .level-btn { padding: 12px 4px; font-size: 13px; }
 }
+
+/* Room progress + delete */
+.lobby-progress { color: var(--muted, #8a93a6); }
+.lobby-delete { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.lobby-btn-delete { background: transparent; color: #ff6b6b; border: 1px solid #ff6b6b; }
+.lobby-btn-delete:hover:not(:disabled) { background: #ff6b6b; color: #1a1a2e; }
+.lobby-btn-delete:disabled { opacity: .6; cursor: progress; }

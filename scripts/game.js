@@ -4,13 +4,33 @@
 import { initLanding, setGameStartCallback, backToMenu, TEMPLES } from "./landing.js";
 import { initLobby, openLobby } from "./lobby.js";
 import { OnlineSession } from "./multiplayer.js";
+import { initProgress, openProgress } from "./progress.js";
 
 let rufflePlayer = null;
 let session = null;
 
+let progressBtn = null;
+
+function addProgressButton(info) {
+  removeProgressButton();
+  progressBtn = document.createElement("button");
+  progressBtn.type = "button";
+  progressBtn.className = "btn-header";
+  progressBtn.textContent = "Bölümler";
+  progressBtn.setAttribute("aria-haspopup", "dialog");
+  progressBtn.addEventListener("click", () => openProgress(info));
+  document.getElementById("game-title").parentElement.appendChild(progressBtn);
+}
+
+function removeProgressButton() {
+  progressBtn?.remove();
+  progressBtn = null;
+}
+
 function destroyGame() {
   session?.close();
   session = null;
+  removeProgressButton();
   if (rufflePlayer) { rufflePlayer.remove(); rufflePlayer = null; }
   document.getElementById("game-canvas").innerHTML = "";
 }
@@ -31,8 +51,7 @@ function loadGameSWF(temple) {
   rufflePlayer.style.width = "100%";
   rufflePlayer.style.height = "100%";
   container.appendChild(rufflePlayer);
-  // 2D canvas renderer: WebGL canvases read back blank via drawImage, which breaks WebRTC streaming.
-  rufflePlayer.load({ url: `../assets/temple/${temple}/game.swf`, base: `../assets/temple/${temple}/`, preferredRenderer: "canvas" });
+  rufflePlayer.load({ url: `../assets/temple/${temple}/game.swf`, base: `../assets/temple/${temple}/` });
 }
 
 // Solo play: local keyboard only.
@@ -49,6 +68,7 @@ function startOnline({ roomId, token, role, temple }) {
   showGameScreen(`${label} · ${TEMPLES[temple].name}`);
 
   session = new OnlineSession({ roomId, token, role });
+  addProgressButton({ roomId, token, temple });
   session.handlers.onClosed = () => {
     document.getElementById("game-online-status") && (document.getElementById("game-online-status").textContent = "Bağlantı kapandı");
   };
@@ -115,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initLanding();
   setGameStartCallback(startSolo);
   initLobby((info) => startOnline(info));
+  initProgress();
   document.getElementById("btn-lobby").addEventListener("click", openLobby);
   document.addEventListener("game:stop", () => destroyGame());
   document.getElementById("btn-back-menu").addEventListener("click", () => {

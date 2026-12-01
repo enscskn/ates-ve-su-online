@@ -73,6 +73,7 @@ export function initLobby(readyCallback) {
   modal.addEventListener("submit", (e) => {
     if (e.target.id === "lobby-create-form") createRoom(e);
     else if (e.target.matches("[data-join-form]")) joinRoom(e);
+    else if (e.target.matches("[data-delete-form]")) deleteRoom(e);
   });
   modal.addEventListener("keydown", onKeydown);
 }
@@ -190,6 +191,7 @@ function renderRow(r) {
           <div class="lobby-room-meta">
             <span class="lobby-temple-tag">${escapeHtml(t.name)} Temple</span>
             <span>Kurucu: ${host}</span>
+            <span class="lobby-progress">İlerleme: ${roomProgressText(r)}</span>
           </div>
         </div>
         <div class="lobby-room-status">
@@ -204,6 +206,11 @@ function renderRow(r) {
         <input id="${inputId}" class="lobby-input lobby-join-input" type="password" placeholder="Şifre gerekli" autocomplete="off" required>
         <button type="submit" class="lobby-btn lobby-btn-join" aria-label="${name} odasına katıl">Katıl</button>
       </form>`}
+      <form class="lobby-delete" data-delete-form data-room-id="${id}" data-room-name="${name}" novalidate>
+        <label class="lobby-sr-only" for="del-${inputId}">${name} odasını silmek için şifre</label>
+        <input id="del-${inputId}" class="lobby-input lobby-join-input" type="password" placeholder="Silmek için şifre" autocomplete="off" required>
+        <button type="submit" class="lobby-btn lobby-btn-delete" aria-label="${name} odasını sil">Sil</button>
+      </form>
     </article>`;
 }
 
@@ -254,6 +261,41 @@ async function joinRoom(e) {
     const data = await roomApi.join({ roomId: form.dataset.roomId, password, guestName: "Guest" });
     onReady?.({ roomId: data.roomId, token: data.token, role: "guest", temple: data.temple });
     close();
+  } catch (err) {
+    setError(err.message);
+    input.select();
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+const LEVEL_COUNTS = { forest: 32, light: 41, ice: 41, crystal: 4 };
+
+function roomProgressText(r) {
+  const total = LEVEL_COUNTS[r.temple];
+  const done = (r.progress?.[r.temple] || []).length;
+  return total ? `${done}/${total} bölüm` : "—";
+}
+
+async function deleteRoom(e) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector("button");
+  if (btn.disabled) return;
+  const input = form.querySelector("input");
+  const password = input.value;
+  setError("");
+  if (!password) {
+    setError("Silmek için oda şifresini gir.");
+    input.focus();
+    return;
+  }
+  const name = form.dataset.roomName || "bu oda";
+  if (!window.confirm(`"${name}" odası ve tüm bölüm ilerlemesi kalıcı olarak silinsin mi?`)) return;
+  setBusy(btn, true, "Siliniyor…");
+  try {
+    await roomApi.remove({ roomId: form.dataset.roomId, password });
+    await refresh();
   } catch (err) {
     setError(err.message);
     input.select();
