@@ -31,7 +31,8 @@ function loadGameSWF(temple) {
   rufflePlayer.style.width = "100%";
   rufflePlayer.style.height = "100%";
   container.appendChild(rufflePlayer);
-  rufflePlayer.load({ url: `../assets/temple/${temple}/game.swf`, base: `../assets/temple/${temple}/` });
+  // 2D canvas renderer: WebGL canvases read back blank via drawImage, which breaks WebRTC streaming.
+  rufflePlayer.load({ url: `../assets/temple/${temple}/game.swf`, base: `../assets/temple/${temple}/`, preferredRenderer: "canvas" });
 }
 
 // Solo play: local keyboard only.
