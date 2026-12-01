@@ -1,133 +1,267 @@
 // Online co-op lobby: create a password-protected room, or join one from the list.
 import { roomApi } from "./multiplayer.js";
 
-const TEMPLE_NAMES = { forest: "Forest", light: "Light", ice: "Ice", crystal: "Crystal" };
+const TEMPLES = {
+  forest: { name: "Forest", icon: "🌳" },
+  light: { name: "Light", icon: "🔆" },
+  ice: { name: "Ice", icon: "❄️" },
+  crystal: { name: "Crystal", icon: "💎" },
+};
 
 let onReady = null; // (session info) => void
 let modal = null;
+let lastFocus = null;
+let refreshSeq = 0;
 
 export function initLobby(readyCallback) {
   onReady = readyCallback;
   modal = document.createElement("div");
   modal.id = "lobby-modal";
-  modal.style.cssText = "display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.7);align-items:center;justify-content:center;font-family:sans-serif;color:#eee";
+  modal.className = "lobby-overlay";
+  modal.hidden = true;
   modal.innerHTML = `
-    <div style="background:#1a1a2e;border-radius:10px;padding:20px;width:min(560px,92vw);max-height:86vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.6)">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <h3 style="margin:0;color:#ff6b35">Online Co-op</h3>
-        <button data-close style="background:none;border:none;color:#888;font-size:20px;cursor:pointer">&times;</button>
-      </div>
-      <details open style="margin-bottom:14px">
-        <summary style="cursor:pointer;color:#4ecca3;font-weight:600">Oda oluştur</summary>
-        <form id="lobby-create-form" style="display:grid;gap:8px;margin-top:10px">
-          <input name="name" placeholder="Oda adı" maxlength="40" required style="${inputStyle()}">
-          <input name="hostName" placeholder="Adın" maxlength="24" style="${inputStyle()}">
-          <select name="temple" style="${inputStyle()}">
-            <option value="forest">Forest Temple</option>
-            <option value="light">Light Temple</option>
-            <option value="ice">Ice Temple</option>
-            <option value="crystal">Crystal Temple</option>
-          </select>
-          <input name="password" type="password" placeholder="Şifre (en az 4 karakter)" minlength="4" maxlength="64" required style="${inputStyle()}">
-          <button type="submit" style="${buttonStyle('#4ecca3', '#1a1a2e')}">Oda oluştur</button>
+    <div class="lobby-dialog" role="dialog" aria-modal="true" aria-labelledby="lobby-title" aria-describedby="lobby-subtitle">
+      <header class="lobby-head">
+        <div>
+          <h2 id="lobby-title" class="lobby-title">Online Co-op</h2>
+          <p id="lobby-subtitle" class="lobby-subtitle">Bir oda kur ya da arkadaşının odasına katıl.</p>
+        </div>
+        <button type="button" class="lobby-icon-btn" data-close aria-label="Lobiyi kapat">&times;</button>
+      </header>
+
+      <section class="lobby-section" aria-labelledby="lobby-create-title">
+        <h3 id="lobby-create-title" class="lobby-section-title">Oda oluştur</h3>
+        <form id="lobby-create-form" class="lobby-form" novalidate>
+          <label class="lobby-field">
+            <span class="lobby-label">Oda adı</span>
+            <input class="lobby-input" name="name" placeholder="ör. Akşam turu" maxlength="40" required autocomplete="off">
+          </label>
+          <label class="lobby-field">
+            <span class="lobby-label">Adın</span>
+            <input class="lobby-input" name="hostName" placeholder="Fireboy" maxlength="24" autocomplete="nickname">
+          </label>
+          <label class="lobby-field">
+            <span class="lobby-label">Tapınak</span>
+            <select class="lobby-input" name="temple">
+              ${Object.entries(TEMPLES).map(([id, t]) => `<option value="${id}">${t.icon} ${t.name} Temple</option>`).join("")}
+            </select>
+          </label>
+          <label class="lobby-field">
+            <span class="lobby-label">Şifre <small>(en az 4 karakter)</small></span>
+            <input class="lobby-input" name="password" type="password" minlength="4" maxlength="64" required autocomplete="new-password">
+          </label>
+          <button type="submit" class="lobby-btn lobby-btn-primary lobby-form-submit">Oda oluştur</button>
         </form>
-      </details>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <strong>Açık odalar</strong>
-        <button data-refresh style="${buttonStyle('#333', '#eee', true)}">Yenile</button>
-      </div>
-      <div id="lobby-rooms" style="display:grid;gap:8px"></div>
-      <p id="lobby-error" style="color:#ff6b6b;font-size:13px;min-height:18px;margin:10px 0 0"></p>
+      </section>
+
+      <section class="lobby-section" aria-labelledby="lobby-rooms-title">
+        <div class="lobby-rooms-head">
+          <h3 id="lobby-rooms-title" class="lobby-section-title">Açık odalar <span class="lobby-count" data-count></span></h3>
+          <button type="button" class="lobby-btn lobby-btn-ghost" data-refresh aria-label="Oda listesini yenile">↻ Yenile</button>
+        </div>
+        <div id="lobby-rooms" class="lobby-rooms" aria-live="polite" aria-busy="false"></div>
+      </section>
+
+      <p id="lobby-error" class="lobby-error" role="alert"></p>
     </div>`;
   document.body.appendChild(modal);
 
   modal.addEventListener("click", (e) => {
     if (e.target === modal || e.target.closest("[data-close]")) close();
-    if (e.target.closest("[data-refresh]")) refresh();
-    const join = e.target.closest("[data-join]");
-    if (join) joinRoom(join.dataset.join, join.closest(".room-row"));
+    else if (e.target.closest("[data-refresh]")) refresh();
   });
-  modal.querySelector("#lobby-create-form").addEventListener("submit", createRoom);
+  modal.addEventListener("submit", (e) => {
+    if (e.target.id === "lobby-create-form") createRoom(e);
+    else if (e.target.matches("[data-join-form]")) joinRoom(e);
+  });
+  modal.addEventListener("keydown", onKeydown);
 }
 
 export function openLobby() {
-  modal.style.display = "flex";
+  lastFocus = document.activeElement;
+  modal.hidden = false;
+  document.body.classList.add("lobby-open");
   setError("");
   refresh();
+  modal.querySelector('input[name="name"]').focus();
 }
 
 function close() {
-  modal.style.display = "none";
+  modal.hidden = true;
+  document.body.classList.remove("lobby-open");
+  if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+}
+
+function onKeydown(e) {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    close();
+    return;
+  }
+  if (e.key !== "Tab") return;
+  // Keep focus inside the dialog.
+  const items = [...modal.querySelectorAll("button, input, select, [tabindex]:not([tabindex='-1'])")]
+    .filter((el) => !el.disabled && el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
 function setError(msg) {
-  modal.querySelector("#lobby-error").textContent = msg;
+  const el = modal.querySelector("#lobby-error");
+  el.textContent = msg;
+  el.classList.toggle("is-visible", Boolean(msg));
+}
+
+function setBusy(btn, busy, busyText) {
+  if (busy) {
+    btn.dataset.label = btn.textContent;
+    btn.textContent = busyText;
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+  } else {
+    btn.textContent = btn.dataset.label || btn.textContent;
+    btn.disabled = false;
+    btn.removeAttribute("aria-busy");
+  }
+}
+
+function setCount(n) {
+  modal.querySelector("[data-count]").textContent = n == null ? "" : `(${n})`;
 }
 
 async function refresh() {
+  const seq = ++refreshSeq;
   const list = modal.querySelector("#lobby-rooms");
-  list.innerHTML = `<p style="color:#888;margin:4px 0">Yükleniyor...</p>`;
+  const btn = modal.querySelector("[data-refresh]");
+  list.setAttribute("aria-busy", "true");
+  setBusy(btn, true, "Yükleniyor…");
+  setCount(null);
+  list.innerHTML = `
+    <div class="lobby-state lobby-state-loading">
+      <span class="lobby-spinner" aria-hidden="true"></span>
+      <span>Odalar yükleniyor…</span>
+    </div>`;
   try {
     const { rooms } = await roomApi.list();
-    if (!rooms.length) {
-      list.innerHTML = `<p style="color:#888;margin:4px 0">Açık oda yok. Yeni bir oda oluştur.</p>`;
-      return;
-    }
-    list.innerHTML = rooms.map(renderRow).join("");
+    if (seq !== refreshSeq) return;
+    setCount(rooms.length);
+    list.innerHTML = rooms.length
+      ? rooms.map(renderRow).join("")
+      : `<div class="lobby-state">
+           <span class="lobby-state-icon" aria-hidden="true">🏛️</span>
+           <strong>Şu an açık oda yok</strong>
+           <span>Yukarıdan yeni bir oda oluştur ve arkadaşına oda adını ve şifreyi gönder.</span>
+         </div>`;
   } catch (err) {
-    list.innerHTML = "";
+    if (seq !== refreshSeq) return;
+    list.innerHTML = `
+      <div class="lobby-state lobby-state-error">
+        <span class="lobby-state-icon" aria-hidden="true">⚠️</span>
+        <strong>Odalar yüklenemedi</strong>
+        <span>Bağlantını kontrol edip “Yenile”ye bas.</span>
+      </div>`;
     setError(err.message);
+  } finally {
+    if (seq === refreshSeq) {
+      list.setAttribute("aria-busy", "false");
+      setBusy(btn, false);
+    }
   }
 }
 
 function renderRow(r) {
-  const temple = TEMPLE_NAMES[r.temple] || r.temple;
+  const t = TEMPLES[r.temple] || { name: String(r.temple || "?"), icon: "🏛️" };
+  const templeKey = TEMPLES[r.temple] ? r.temple : "unknown";
   const full = r.status === "full";
+  const players = full || r.guestName ? 2 : 1;
+  const name = escapeHtml(r.name);
+  const host = escapeHtml(r.hostName || "Host");
+  const id = escapeHtml(r.id);
+  const inputId = `lobby-pw-${id}`;
   return `
-    <div class="room-row" style="display:flex;gap:8px;align-items:center;background:#16213e;border-radius:6px;padding:10px">
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(r.name)}</div>
-        <div style="color:#888;font-size:12px">${temple} Temple · ${escapeHtml(r.hostName)} ${full ? "· dolu" : "· bekliyor"}</div>
+    <article class="lobby-room lobby-temple-${templeKey}${full ? " is-full" : ""}" aria-label="${name}, ${escapeHtml(t.name)} Temple">
+      <div class="lobby-room-main">
+        <span class="lobby-room-icon" aria-hidden="true">${t.icon}</span>
+        <div class="lobby-room-info">
+          <div class="lobby-room-name" title="${name}">${name}</div>
+          <div class="lobby-room-meta">
+            <span class="lobby-temple-tag">${escapeHtml(t.name)} Temple</span>
+            <span>Kurucu: ${host}</span>
+          </div>
+        </div>
+        <div class="lobby-room-status">
+          <span class="lobby-badge ${full ? "lobby-badge-full" : "lobby-badge-waiting"}">${full ? "Dolu" : "Bekliyor"}</span>
+          <span class="lobby-players" aria-label="${players} / 2 oyuncu">👥 ${players}/2</span>
+        </div>
       </div>
       ${full ? "" : `
-        <input type="password" placeholder="Şifre" style="${inputStyle()};width:110px;margin:0">
-        <button data-join="${r.id}" style="${buttonStyle('#3498db', '#fff')}">Katıl</button>`}
-    </div>`;
+      <form class="lobby-join" data-join-form data-room-id="${id}" novalidate>
+        <label class="lobby-sr-only" for="${inputId}">${name} odasının şifresi</label>
+        <span class="lobby-lock" aria-hidden="true">🔒</span>
+        <input id="${inputId}" class="lobby-input lobby-join-input" type="password" placeholder="Şifre gerekli" autocomplete="off" required>
+        <button type="submit" class="lobby-btn lobby-btn-join" aria-label="${name} odasına katıl">Katıl</button>
+      </form>`}
+    </article>`;
 }
 
 async function createRoom(e) {
   e.preventDefault();
-  const f = new FormData(e.target);
+  const form = e.target;
+  const btn = form.querySelector('button[type="submit"]');
+  if (btn.disabled) return;
   setError("");
+  const f = new FormData(form);
+  if (!String(f.get("name") || "").trim()) {
+    setError("Oda adı gerekli.");
+    form.elements.name.focus();
+    return;
+  }
+  if (String(f.get("password") || "").length < 4) {
+    setError("Şifre en az 4 karakter olmalı.");
+    form.elements.password.focus();
+    return;
+  }
+  setBusy(btn, true, "Oluşturuluyor…");
   try {
     const data = await roomApi.create(Object.fromEntries(f));
     onReady?.({ roomId: data.roomId, token: data.token, role: "host", temple: data.temple });
     close();
   } catch (err) {
     setError(err.message);
+  } finally {
+    setBusy(btn, false);
   }
 }
 
-async function joinRoom(roomId, row) {
-  const password = row.querySelector("input[type=password]").value;
+async function joinRoom(e) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector("button");
+  if (btn.disabled) return;
+  const input = form.querySelector("input");
+  const password = input.value;
   setError("");
+  if (!password) {
+    setError("Katılmak için oda şifresini gir.");
+    input.focus();
+    return;
+  }
+  setBusy(btn, true, "Katılıyor…");
   try {
-    const data = await roomApi.join({ roomId, password, guestName: "Guest" });
+    const data = await roomApi.join({ roomId: form.dataset.roomId, password, guestName: "Guest" });
     onReady?.({ roomId: data.roomId, token: data.token, role: "guest", temple: data.temple });
     close();
   } catch (err) {
     setError(err.message);
+    input.select();
+  } finally {
+    setBusy(btn, false);
   }
 }
 
 function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-function inputStyle() {
-  return "padding:8px;border-radius:4px;border:1px solid #333;background:#0f3460;color:#fff;font-size:14px;margin:0";
-}
-
-function buttonStyle(bg, fg, small = false) {
-  return `padding:${small ? "4px 10px" : "8px 12px"};border:none;border-radius:4px;background:${bg};color:${fg};font-weight:600;cursor:pointer`;
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
